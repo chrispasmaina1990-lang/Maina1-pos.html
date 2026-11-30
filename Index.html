@@ -39,4 +39,26 @@ let items=[
 let saved=JSON.parse(localStorage.getItem("maina_stock")||"null");
 if(saved && saved.length===items.length) items=saved;
 let total=parseInt(localStorage.getItem("maina_total")||"0"),cnt=parseInt(localStorage.getItem("maina_count")||"0");
-function save(){localStorage.setItem("maina_stock",JSON.stringify(items));localStorage.setItem("maina_total",total);localStorage.setItem("maina_count",
+function save(){localStorage.setItem("maina_stock",JSON.stringify(items));localStorage.setItem("maina_total",total);localStorage.setItem("maina_count",cnt);}
+function render(){
+ let q=(document.getElementById("search").value||"").toLowerCase();
+ let h="";
+ items.forEach((it,i)=>{
+  if(!it[0].toLowerCase().includes(q)) return;
+  let st=it[1]<=0?'<span class="out">IMEISHA</span>':it[1]<=2?'<span class="low">Stock: '+it[1]+' - KARIBU KUJA</span>':'Stock: <span>'+it[1]+'</span>';
+  h+='<div class="card"><b>'+it[0]+'</b><div class="stock">'+st+'</div><input type="number" placeholder="Bei Ksh" value="'+(it[2]||"")+'" onchange="items['+i+'][2]=this.value*1;save();render()"><input type="number" id="qty'+i+'" value="1" min="1"><button class="sell" '+(it[1]<=0?"disabled":"")+' onclick="sell('+i+')">UUZA</button><button class="add" onclick="addStock('+i+')">+ Ongeza Stock</button></div>';
+ });
+ document.getElementById("grid").innerHTML=h;
+ document.getElementById("total").textContent=total.toLocaleString();
+ document.getElementById("count").textContent=cnt;
+}
+function sell(i){
+ let q=parseInt(document.getElementById("qty"+i).value||"1");
+ if(items[i][1]<q){alert("Stock haitoshi! Uko na "+items[i][1]);return;}
+ if(!items[i][2]||items[i][2]<=0){alert("Weka bei kwanza!");return;}
+ items[i][1]-=q; total+=items[i][2]*q; cnt+=q; save(); render(); alert("Umeuza "+q+" x "+items[i][0]+" = Ksh "+(items[i][2]*q).toLocaleString());
+}
+function addStock(i){let a=prompt("Ongeza ngapi kwa "+items[i][0]+"?"); if(a){items[i][1]+=parseInt(a);save();render();}}
+function resetSales(){if(confirm("Reset mauzo ya leo?")){total=0;cnt=0;save();render();}}
+render();
+</script></body></html>
