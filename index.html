@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Maina POS</title>
+<title>Maina Accessories POS</title>
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#f2f2f2}
 header{background:#111827;color:#fff;padding:15px;text-align:center}
-header h1{margin:0}header p{margin:5px 0 0;color:#9ca3af}
+header h1{margin:5px 0 0}header p{margin:5px 0 0;color:#9ca3af}
+header img{width:90px;height:90px;border-radius:50%;background:#fff;padding:3px;object-fit:cover}
 .topbar{display:flex;justify-content:space-between;align-items:center;padding:10px 15px;background:#fff}
 .wrap{display:flex;gap:15px;padding:15px;flex-wrap:wrap}
 .products{flex:2;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
@@ -27,6 +28,7 @@ input,select{width:100%;padding:10px;margin-top:10px;border:1px solid #ddd;borde
 .success{background:#d1fae5;padding:10px;border-radius:8px;margin-top:10px;display:none;text-align:center}
 .search{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin:10px 15px 0}
 .login{max-width:400px;margin:40px auto;background:#fff;padding:20px;border-radius:12px;text-align:center}
+.login img{width:100px;height:100px;border-radius:50%;object-fit:cover}
 .rolebtn{width:100%;margin-top:8px;background:#e5e7eb;font-size:16px}
 .rolebtn.sel{background:#2563eb;color:#fff}
 .hidden{display:none}
@@ -38,8 +40,9 @@ input,select{width:100%;padding:10px;margin-top:10px;border:1px solid #ddd;borde
 </head>
 <body>
 <div id="loginScreen">
-<header><h1>MAINA POS</h1><p>Select Your Role</p></header>
+<header><img src="https://github.com/chrispasmaina1990-lang.png"><h1>MAINA ACCESSORIES</h1><p>Select Your Role</p></header>
 <div class="login">
+<img src="https://github.com/chrispasmaina1990-lang.png">
 <h2>Who are you?</h2>
 <button class="rolebtn" id="btn-owner" onclick="pickRole('Owner')">👑 Owner</button>
 <button class="rolebtn" id="btn-cashier1" onclick="pickRole('Cashier 1')">🧾 Cashier 1</button>
@@ -51,7 +54,7 @@ input,select{width:100%;padding:10px;margin-top:10px;border:1px solid #ddd;borde
 </div>
 </div>
 <div id="mainScreen" class="hidden">
-<header><h1>MAINA POS</h1><p id="welcome"></p></header>
+<header><img src="https://github.com/chrispasmaina1990-lang.png"><h1>MAINA ACCESSORIES</h1><p id="welcome"></p></header>
 <div class="topbar"><span id="roleLabel"></span><button onclick="logout()" style="background:#ef4444;color:#fff">Logout</button></div>
 <input class="search" id="search" placeholder="Search product..." oninput="renderProducts()">
 <div class="wrap">
