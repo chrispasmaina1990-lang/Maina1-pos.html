@@ -12,7 +12,7 @@ header h1{margin:0}header p{margin:5px 0 0;color:#9ca3af}
 .products{flex:2;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .card{background:#fff;border-radius:10px;padding:12px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .card h3{margin:5px 0;font-size:15px}.card p{color:#059669;font-weight:bold;margin:3px}
-.stock{font-size:12px;color:#6b7280}.out{color:#ef4444;font-weight:bold}
+.stock{font-size:13px;color:#2563eb;font-weight:bold;background:#eff6ff;padding:4px;border-radius:5px;margin:5px 0}.out{color:#ef4444;background:#fef2f2}
 button{border:0;border-radius:8px;padding:10px;cursor:pointer}
 .add{background:#2563eb;color:#fff;width:100%}.add:disabled{background:#9ca3af}
 .cart{flex:1;background:#fff;border-radius:10px;padding:15px;min-width:280px;height:fit-content}
@@ -148,8 +148,7 @@ let isStore=currentRole=='Storekeeper';
 document.getElementById('products').innerHTML=products.map((p,i)=>{
 if(q && !p.name.toLowerCase().includes(q)) return '';
 let out=p.stock<=0;
-let showStock=(currentRole=='Owner'||currentRole=='Storekeeper');
-return `<div class="card"><h3>${p.name}</h3><p>KSh ${p.price}</p>${showStock?`<div class="stock ${out?'out':''}">${out?'OUT OF STOCK':'Stock: '+p.stock}</div>`:''}${isStore?'':`<button class="add" ${out?'disabled':''} onclick="addToCart(${i})">Add to Cart</button>`}</div>`;
+return `<div class="card"><h3>${p.name}</h3><p>KSh ${p.price}</p><div class="stock ${out?'out':''}">${out?'OUT OF STOCK - Salio: 0':'Salio: '+p.stock+' zimebaki'}</div>${isStore?'':`<button class="add" ${out?'disabled':''} onclick="addToCart(${i})">Add to Cart</button>`}</div>`;
 }).join('');
 }
 function addToCart(i){
