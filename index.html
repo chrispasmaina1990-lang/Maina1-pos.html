@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Maina Accessories POS</title>
+<title>Maina Accessories</title>
+<link rel="icon" href="https://github.com/chrispasmaina1990-lang.png">
+<link rel="apple-touch-icon" href="https://github.com/chrispasmaina1990-lang.png">
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#f2f2f2}
 header{background:#111827;color:#fff;padding:15px;text-align:center}
@@ -193,74 +195,4 @@ let isStore=currentRole=='Storekeeper';
 let isOwner=currentRole=='Owner';
 document.getElementById('products').innerHTML=products.map((p,i)=>{
 if(q && !p.name.toLowerCase().includes(q)) return '';
-let out=p.stock<=0;
-let buyHtml=isOwner?`<div class="buy">Buying: KSh ${p.buy||0}</div><div class="profit">Profit: KSh ${(p.price-(p.buy||0))}</div>`:'';
-return `<div class="card"><h3>${p.name}</h3><p>Selling: KSh ${p.price}</p>${buyHtml}<div class="stock ${out?'out':''}">${out?'OUT OF STOCK - Salio: 0':'Salio: '+p.stock+' zimebaki'}</div>${isStore?'':`<button class="add" ${out?'disabled':''} onclick="addToCart(${i})">Add to Cart</button>`}</div>`;
-}).join('');
-}
-function addToCart(i){let inCart=cart[i]||0;if(inCart>=products[i].stock){alert('No more stock for '+products[i].name);return;}cart[i]=inCart+1;renderCart();}
-function renderCart(){
-let html='',total=0;
-for(let i in cart){let p=products[i],qq=cart[i],sub=p.price*qq;total+=sub;
-html+=`<div class="item"><span>${p.name} x ${qq}</span><span><span class="qty"><button onclick="changeQty(${i},-1)">-</button><button onclick="changeQty(${i},1)">+</button></span> KSh ${sub}</span></div>`;}
-document.getElementById('cartItems').innerHTML=html||'<p style="color:#888">Cart is empty</p>';
-document.getElementById('total').textContent='KSh '+total;
-let paid=Number(document.getElementById('paid').value||0);
-document.getElementById('change').textContent='KSh '+(paid-total>0?paid-total:0);
-window._total=total;
-}
-function changeQty(i,d){cart[i]+=d;if(cart[i]<=0)delete cart[i];else if(cart[i]>products[i].stock){cart[i]=products[i].stock;alert('Stock limit reached');}renderCart();}
-function clearCart(){cart={};document.getElementById('paid').value='';renderCart();document.getElementById('success').style.display='none';}
-function checkout(){
-if(Object.keys(cart).length==0){alert('Cart is empty!');return;}
-let prof=0; for(let i in cart){prof+=(products[i].price-(products[i].buy||0))*cart[i];}
-todayTotal+=window._total; salesNum++; todayProfit+=prof;
-document.getElementById('todaySales').textContent='KSh '+todayTotal;
-document.getElementById('salesCount').textContent=salesNum;
-document.getElementById('todayProfit').textContent='KSh '+todayProfit;
-for(let i in cart){products[i].stock-=cart[i];}
-document.getElementById('success').textContent='Sale Completed by '+currentRole+'! Profit: KSh '+prof;
-document.getElementById('success').style.display='block';
-renderProducts();fillStockSelect();
-setTimeout(()=>{clearCart();},1500);
-}
-function addStock(){
-let idx=Number(document.getElementById('stockProduct').value);
-let qty=Number(document.getElementById('addQty').value);
-if(!qty){alert('Enter quantity');return;}
-products[idx].stock+=qty;alert(products[idx].name+' stock added. New stock: '+products[idx].stock);
-document.getElementById('addQty').value='';renderProducts();fillStockSelect();
-}
-function addProduct(){
-let n=document.getElementById('newName').value.trim(),pr=Number(document.getElementById('newPrice').value),st=Number(document.getElementById('newStock').value||0);
-if(!n){alert('Enter name');return;}
-products.push({name:n,price:pr,buy:0,stock:st});renderProducts();fillStockSelect();
-document.getElementById('newName').value='';document.getElementById('newPrice').value='';document.getElementById('newStock').value='';
-alert('Product added!');
-}
-function addProductOwner(){
-let n=document.getElementById('newName2').value.trim(),by=Number(document.getElementById('newBuy2').value||0),pr=Number(document.getElementById('newPrice2').value),st=Number(document.getElementById('newStock2').value||0);
-if(!n){alert('Enter name');return;}
-products.push({name:n,price:pr,buy:by,stock:st});renderProducts();fillStockSelect();
-document.getElementById('newName2').value='';document.getElementById('newBuy2').value='';document.getElementById('newPrice2').value='';document.getElementById('newStock2').value='';
-alert('Product added by Owner!');
-}
-function addStockOwner(){
-let idx=Number(document.getElementById('stockProduct2').value);
-let qty=Number(document.getElementById('addQty2').value);
-if(!qty){alert('Enter quantity');return;}
-products[idx].stock+=qty;alert(products[idx].name+' stock added. New stock: '+products[idx].stock);
-document.getElementById('addQty2').value='';renderProducts();fillStockSelect();
-}
-function editPrice(){
-let idx=Number(document.getElementById('editProduct').value);
-let b=document.getElementById('editBuy').value, s=document.getElementById('editSell').value;
-if(b!=='') products[idx].buy=Number(b);
-if(s!=='') products[idx].price=Number(s);
-renderProducts();fillStockSelect();
-alert(products[idx].name+' prices updated! Buying: '+products[idx].buy+' Selling: '+products[idx].price);
-}
-document.getElementById('paid').addEventListener('input',renderCart);
-</script>
-</body>
-</html>
+let out=p.stock
