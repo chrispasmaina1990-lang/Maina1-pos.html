@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="sw"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maina POS - Stock Yangu</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f2f2f2}
+header{background:#111;color:#fff;padding:12px;text-align:center}
+header h1{margin:0}header p{margin:2px;color:#ffd700}
+.login{max-width:360px;margin:30px auto;background:#fff;padding:20px;border-radius:10px;text-align:center}
+.login input,.login select{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px}
+.login button{width:100%;padding:12px;background:#111;color:#fff;border:0;border-radius:8px}
+.wrap{display:none;max-width:1100px;margin:auto;padding:10px}
+.grid{display:grid;grid-template-columns:1fr 320px;gap:12px}
+.search{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;margin:8px 0}
+.cats button{padding:8px 12px;border:0;border-radius:20px;background:#ddd;margin:3px}
+.cats button.on{background:#111;color:#fff}
+.items{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.card{background:#fff;padding:12px;border-radius:10px;text-align:center}
+.card b{display:block}.card small{color:#888}.card .stock{color:#e65100;font-weight:bold}
+.card button{width:100%;margin-top:8px;padding:8px;background:#111;color:#fff;border:0;border-radius:8px}
+.card button:disabled{background:#ccc}
+.cart{background:#fff;padding:12px;border-radius:10px;height:fit-content}
+.cart input,.cart select{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px}
+.cart button{width:100%;padding:12px;margin-top:6px;border:0;border-radius:8px}
+.pay{background:#25D366;color:#fff}.receipt{background:#111;color:#fff}
+.debt{background:#fff3cd;padding:10px;border-radius:10px;margin-top:10px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.items{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<header><h1>MAINA SHOP 📱🔌🔥</h1><p>Simu • Gas • Chargers • Accessories</p></header>
+<div class="login" id="loginBox"><h2>Ingia</h2>
+<select id="role"><option>Owner</option><option>Cashier</option><option>Storekeeper</option></select>
+<input id="pin" type="password" placeholder="PIN - Owner 1234">
+<button onclick="login()">INGIA</button><p style="font-size:12px;color:#888">Cashier 1111 | Storekeeper 2222</p></div>
+<div class="wrap" id="main">
+<div><input class="search" id="search" placeholder="🔍 Tafuta - gas, charger, cable..." oninput="render()">
+<div class="cats"><button class="on" onclick="show('all',this)">Zote</button><button onclick="show('simu',this)">Simu</button><button onclick="show('charger',this)">Charger</button><button onclick="show('gas',this)">Gas</button><button onclick="show('nyingine',this)">Nyingine</button></div>
+<div class="items" id="items"></div></div>
+<div class="cart"><h3>🛒 Kikapu</h3><div id="cart"></div><p><b>Jumla: KSh <span id="total">0</span></b></p>
+<input id="cust" placeholder="Jina la mteja"><select id="pay"><option>M-Pesa</option><option>Cash</option><option>Deni / Mkopo</option></select>
+<button class="pay" onclick="checkout()">LIPA SASA</button><button class="receipt" onclick="receipt()">🖨️ RISITI</button><button onclick="clearCart()" style="background:#eee">Futa Kikapu</button>
+<div class="debt"><b>📒 Madeni</b><br>Sharon: 29,950<br>Mama: 3,000<br>Stella: 9,500<br>Wambugu: 11,130<br><b>Jumla: 53,580</b></div></div></div>
+<script>
+let products=[
+{name:"Gas Cylinder",price:3500,stock:13,cat:"gas"},
+{name:"Phone",price:10000,stock:53,cat:"simu"},
+{name:"Earphones Oraimo",price:800,stock:8,cat:"nyingine"},
+{name:"Earphones (150)",price:150,stock:23,cat:"nyingine"},
+{name:"Earphones (100)",price:100,stock:9,cat:"nyingine"},
+{name:"Earphone (200)",price:200,stock:6,cat:"nyingine"},
+{name:"Charger Oraimo",price:900,stock:11,cat:"charger"},
+{name:"Battery Villaone",price:500,stock:1,cat:"nyingine"},
+{name:"Charger Itel",price:600,stock:1,cat:"charger"},
+{name:"Charger za Kawaida",price:350,stock:30,cat:"charger"},
+{name:"Cable Oraimo",price:500,stock:11,cat:"charger"},
+{name:"Cable za Kawaida",price:250,stock:16,cat:"charger"},
+{name:"Burner (500)",price:500,stock:8,cat:"gas"},
+{name:"Burner (300)",price:300,stock:4,cat:"gas"},
+{name:"Burner with Bluetooth",price:1200,stock:11,cat:"gas"},
+{name:"Regulator",price:800,stock:9,cat:"gas"},
+{name:"Extension",price:900,stock:12,cat:"nyingine"},
+{name:"Torch",price:600,stock:6,cat:"nyingine"},
+{name:"Headphone",price:1500,stock:5,cat:"nyingine"},
+{name:"USB 2GB",price:400,stock:6,cat:"nyingine"},
+{name:"USB 4GB",price:500,stock:0,cat:"nyingine"},
+{name:"USB 8GB",price:700,stock:3,cat:"nyingine"},
+{name:"USB 16GB",price:900,stock:1,cat:"nyingine"},
+{name:"USB 32GB",price:1200,stock:2,cat:"nyingine"},
+{name:"USB 64GB",price:1800,stock:2,cat:"nyingine"},
+{name:"Memory 2GB",price:350,stock:2,cat:"nyingine"},
+{name:"Memory 4GB",price:450,stock:2,cat:"nyingine"},
+{name:"Memory 8GB",price:600,stock:6,cat:"nyingine"},
+{name:"Memory 16GB",price:800,stock:10,cat:"nyingine"},
+{name:"Memory 32GB",price:1100,stock:3,cat:"nyingine"},
+{name:"Memory 64GB",price:1600,stock:1,cat:"nyingine"},
+{name:"Total Radio",price:2500,stock:18,cat:"nyingine"},
+{name:"Aerials",price:300,stock:5,cat:"nyingine"},
+{name:"Batteries Cheap",price:50,stock:23,cat:"nyingine"},
+{name:"Batteries Expensive",price:150,stock:11,cat:"nyingine"},
+{name:"Knife",price:250,stock:13,cat:"nyingine"},
+{name:"Guards",price:300,stock:1,cat:"simu"},
+{name:"Key Holder",price:200,stock:11,cat:"nyingine"},
+{name:"Nail Cutter",price:250,stock:12,cat:"nyingine"},
+{name:"Car Charger",price:800,stock:7,cat:"charger"},
+{name:"Powerbank",price:2500,stock:1,cat:"charger"},
+{name:"Bluetooth",price:1200,stock:6,cat:"nyingine"},
+{name:"Majani 240g",price:250,stock:8,cat:"nyingine"},
+{name:"Majani 500g",price:450,stock:1,cat:"nyingine"},
+{name:"Majani 100g",price:120,stock:7,cat:"nyingine"},
+{name:"Majani 50g",price:70,stock:0,cat:"nyingine"},
+{name:"Header",price:0,stock:0,cat:"nyingine"},
+{name:"Testa",price:400,stock:9,cat:"nyingine"},
+{name:"Earpods",price:1500,stock:5,cat:"nyingine"},
+{name:"Mpesa Kit",price:0,stock:0,cat:"nyingine"},
+{name:"Excellent Charger",price:0,stock:0,cat:"charger"},
+{name:"Decorative Lights",price:1000,stock:6,cat:"nyingine"},
+{name:"DP Light",price:800,stock:1,cat:"nyingine"},
+{name:"Universal Charger",price:700,stock:6,cat:"charger"},
+{name:"Heater",price:1800,stock:2,cat:"nyingine"},
+];
+let cart=[];let filter='all';
+function login(){let r=document.getElementById('role').value;let p=document.getElementById('pin').value;
+if((r=='Owner'&&p=='1234')||(r=='Cashier'&&p=='1111')||(r=='Storekeeper'&&p=='2222')){document.getElementById('loginBox').style.display='none';document.getElementById('main').style.display='block';render();}else alert('PIN sio sahihi!');}
+function show(c,btn){filter=c;document.querySelectorAll('.cats button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');render();}
+function render(){let q=document.getElementById('search').value.toLowerCase();let h='';products.forEach((p,i)=>{if(filter!='all'&&p.cat!=filter)return;if(q&&!p.name.toLowerCase().includes(q))return;h+=`<div class="card"><b>${p.name}</b><span>KSh ${p.price.toLocaleString()}</span><br><small class="stock">Stock: ${p.stock}</small><br><button ${p.stock==0?'disabled':''} onclick="add(${i})">${p.stock==0?'Imeisha':' + Weka'}</button></div>`});document.getElementById('items').innerHTML=h||'Hakuna';draw();}
+function add(i){let f=cart.find(x=>x.i==i);if(f){if(f.q>=products[i].stock)return alert('Stock imeisha!');f.q++;}else cart.push({i,q:1});draw();}
+function draw(){let h='';let t=0;cart.forEach((c,idx)=>{let p=products[c.i];let s=p.price*c.q;t+=s;h+=`${p.name} x${c.q} = ${s.toLocaleString()} <button onclick="cart.splice(${idx},1);draw()" style="width:auto;padding:2px 6px">X</button><br>`});document.getElementById('cart').innerHTML=h||'Hakuna kitu';document.getElementById('total').innerText=t.toLocaleString();}
+function checkout(){if(!cart.length)return alert('Kikapu kiko tupu!');cart.forEach(c=>{products[c.i].stock-=c.q});alert('Asante! Umelipwa KSh '+document.getElementById('total').innerText+' kupitia '+document.getElementById('pay').value);clearCart();render();}
+function receipt(){if(!cart.length)return alert('Kikapu kiko tupu!');let w=window.open('');w.document.write('<h2>MAINA SHOP</h2><p>'+new Date().toLocaleString()+'</p><hr>');cart.forEach(c=>{let p=products[c.i];w.document.write(p.name+' x'+c.q+' = '+(p.price*c.q).toLocaleString()+'<br>')});w.document.write('<hr><b>Jumla: '+document.getElementById('total').innerText+'</b>');w.document.close();w.print();}
+function clearCart(){cart=[];draw();}
+</script></body></html>
