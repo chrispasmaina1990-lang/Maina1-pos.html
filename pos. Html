@@ -1,1 +1,76 @@
+DOCTYPE html>
+<html lang="sw"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maina POS - Simu & Chargers</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f2f2f2}
+header{background:#111;color:#fff;padding:12px;text-align:center}
+header h1{margin:0;font-size:22px}header p{margin:2px;color:#ffd700}
+.login{max-width:360px;margin:30px auto;background:#fff;padding:20px;border-radius:10px;text-align:center}
+.login input,.login select{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:8px}
+.login button{width:100%;padding:12px;background:#111;color:#fff;border:0;border-radius:8px;font-size:16px}
+.wrap{display:none;max-width:1100px;margin:auto;padding:10px}
+.grid{display:grid;grid-template-columns:1fr 320px;gap:12px}
+.cats button{padding:8px 14px;border:0;border-radius:20px;background:#ddd;margin:3px}
+.cats button.on{background:#111;color:#fff}
+.items{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.card{background:#fff;padding:12px;border-radius:10px;text-align:center;box-shadow:0 1px 4px #0002}
+.card b{display:block}.card span{color:green}.card button{width:100%;margin-top:8px;padding:8px;background:#111;color:#fff;border:0;border-radius:8px}
+.cart{background:#fff;padding:12px;border-radius:10px;height:fit-content}
+.cart input{width:100%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:8px}
+.cart button{width:100%;padding:12px;margin-top:6px;border:0;border-radius:8px;font-size:15px}
+.pay{background:#25D366;color:#fff}.receipt{background:#111;color:#fff}
+.debt{background:#fff3cd;padding:10px;border-radius:10px;margin-top:10px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.items{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<header><h1>MAINA PHONES 📱</h1><p>Simu • Chargers • Accessories za Simu</p></header>
 
+<div class="login" id="loginBox">
+<h2>Ingia - Login</h2>
+<select id="role"><option>Owner</option><option>Cashier</option><option>Storekeeper</option></select>
+<input id="pin" type="password" placeholder="PIN - Owner: 1234">
+<button onclick="login()">INGIA</button>
+<p style="font-size:12px;color:#888">Cashier PIN: 1111 | Storekeeper PIN: 2222</p>
+</div>
+
+<div class="wrap" id="main">
+<div><div class="cats">
+<button class="on" onclick="show('all',this)">Zote</button>
+<button onclick="show('simu',this)">📱 Simu</button>
+<button onclick="show('charger',this)">🔌 Chargers</button>
+</div><div class="items" id="items"></div></div>
+
+<div class="cart">
+<h3>🛒 Kikapu</h3><div id="cart"></div>
+<p><b>Jumla: KSh <span id="total">0</span></b></p>
+<input id="cust" placeholder="Jina la mteja (hiari)">
+<select id="pay"><option>M-Pesa</option><option>Cash</option><option>Deni / Mkopo</option></select>
+<button class="pay" onclick="checkout()">LIPA SASA</button>
+<button class="receipt" onclick="receipt()">🖨️ RISITI</button>
+<button onclick="clearCart()" style="background:#eee">Futa Kikapu</button>
+<div class="debt"><b>📒 Madeni</b><br>Sharon: 29,950<br>Mama: 3,000<br>Stella: 9,500<br>Wambugu: 11,130<br><b>Jumla Madeni: 53,580</b></div>
+</div></div>
+
+<script>
+let products=[
+{name:"Tecno Pop 8",price:12500,cat:"simu"},
+{name:"Tecno Spark 10",price:15500,cat:"simu"},
+{name:"Samsung A05",price:16500,cat:"simu"},
+{name:"Itel A70",price:11500,cat:"simu"},
+{name:"Infinix Smart 8",price:13500,cat:"simu"},
+{name:"Itel P40",price:14500,cat:"simu"},
+{name:"Charger Type-C Fast",price:800,cat:"charger"},
+{name:"Charger Micro USB",price:500,cat:"charger"},
+{name:"Charger iPhone Lightning",price:900,cat:"charger"},
+{name:"Charger 2-in-1 Type-C + Micro",price:1000,cat:"charger"},
+{name:"Cable Type-C",price:400,cat:"charger"},
+{name:"Cable Micro",price:300,cat:"charger"},
+{name:"Earphones",price:500,cat:"charger"},
+{name:"Phone Cover",price:550,cat:"charger"},
+{name:"Screen Protector",price:300,cat:"charger"},
+];
+let cart=[];let filter='all';
+function login(){let r=document.getElementById('role').value;let p=document.getElementById('pin').value;
+if((r=='Owner'&&p=='1234')||(r=='Cashier'&&p=='1111')||(r=='Storekeeper'&&p=='2222')){document.getElementById('loginBox').style.display='none';document.getElementById('main').style.display='block';render();}
+else alert('PIN sio sahihi!');}
+function show(c,btn){filter=c;document.querySelectorAll('.cats button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');render();}
+function render(){let h='';products.forEach((p,i)=>{if(filter!='all'&&p.cat!=filter)return;h+=`<div class="card"><b>${p.name}</b><span>KSh ${p.price.toLocaleString()}</span><button onclick="add(${i})">+ Weka</button></div>`});document.getE
