@@ -1,32 +1,34 @@
-CTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Maina POS</title>
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#f2f2f2}
 header{background:#111827;color:#fff;padding:15px;text-align:center}
-header h1{margin:0;font-size:22px}header p{margin:5px 0 0;color:#9ca3af}
+header h1{margin:0}header p{margin:5px 0 0;color:#9ca3af}
 .wrap{display:flex;gap:15px;padding:15px;flex-wrap:wrap}
-.products{flex:2;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.products{flex:2;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .card{background:#fff;border-radius:10px;padding:12px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.1)}
-.card h3{margin:5px 0;font-size:16px}.card p{color:#059669;font-weight:bold}
+.card h3{margin:5px 0;font-size:15px}.card p{color:#059669;font-weight:bold;margin:3px}
+.stock{font-size:12px;color:#6b7280}.out{color:#ef4444;font-weight:bold}
 button{border:0;border-radius:8px;padding:10px;cursor:pointer}
-.add{background:#2563eb;color:#fff;width:100%}
+.add{background:#2563eb;color:#fff;width:100%}.add:disabled{background:#9ca3af}
 .cart{flex:1;background:#fff;border-radius:10px;padding:15px;min-width:280px;height:fit-content}
-.cart h2{margin-top:0}.item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee}
+.item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}
 .qty button{background:#e5e7eb;padding:5px 10px;margin:0 3px}
 .total{font-size:18px;font-weight:bold;display:flex;justify-content:space-between;margin-top:10px}
 .pay{width:100%;background:#059669;color:#fff;font-size:16px;margin-top:10px}
 .clear{width:100%;background:#ef4444;color:#fff;margin-top:8px}
 input,select{width:100%;padding:10px;margin-top:10px;border:1px solid #ddd;border-radius:8px}
 .success{background:#d1fae5;padding:10px;border-radius:8px;margin-top:10px;display:none;text-align:center}
+.search{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin:10px 15px 0}
 @media(max-width:700px){.wrap{flex-direction:column}}
 </style>
 </head>
 <body>
-<header><h1>MAINA POS</h1><p>Point of Sale - Fast & Simple</p></header>
+<header><h1>MAINA POS</h1><p>Point of Sale - With Stock</p></header>
+<input class="search" id="search" placeholder="Search product..." oninput="renderProducts()">
 <div class="wrap">
 <div class="products" id="products"></div>
 <div class="cart">
@@ -41,29 +43,87 @@ input,select{width:100%;padding:10px;margin-top:10px;border:1px solid #ddd;borde
 <button class="pay" onclick="checkout()">Complete Sale</button>
 <button class="clear" onclick="clearCart()">Clear Cart</button>
 <div class="success" id="success">Sale Completed Successfully!</div>
-<h3 style="margin-top:15px">Add New Product</h3>
-<input id="newName" placeholder="Product Name">
-<input id="newPrice" type="number" placeholder="Price (KSh)">
-<button class="add" onclick="addProduct()">Add Product</button>
 </div>
 </div>
 <script>
 let products=[
-{name:"Soda",price:100},{name:"Bread",price:80},{name:"Milk",price:120},
-{name:"Eggs (Tray)",price:450},{name:"Sugar 1kg",price:180},{name:"Cooking Oil 1L",price:350},
-{name:"Rice 1kg",price:200},{name:"Soap",price:150}
+{name:"Gas Cylinder",price:0,stock:13},
+{name:"Phone",price:0,stock:53},
+{name:"Earphones (Oraimo)",price:0,stock:8},
+{name:"Earphones (150)",price:150,stock:23},
+{name:"Earphones (100)",price:100,stock:9},
+{name:"Earphone (200)",price:200,stock:6},
+{name:"Charger (Oraimo)",price:0,stock:11},
+{name:"Battery Villaone",price:0,stock:1},
+{name:"Charger Itel",price:0,stock:1},
+{name:"Charger za Kawaida",price:0,stock:30},
+{name:"Cable Oraimo",price:0,stock:11},
+{name:"Cable za Kawaida",price:0,stock:16},
+{name:"Burner (500)",price:500,stock:8},
+{name:"Burners (300)",price:300,stock:4},
+{name:"Burner with Blue",price:0,stock:11},
+{name:"Regulator",price:0,stock:9},
+{name:"Extension",price:0,stock:12},
+{name:"Torch",price:0,stock:6},
+{name:"Headphone",price:0,stock:5},
+{name:"USB 2GB",price:0,stock:6},
+{name:"USB 4GB",price:0,stock:0},
+{name:"USB 8GB",price:0,stock:3},
+{name:"USB 16GB",price:0,stock:1},
+{name:"USB 32GB",price:0,stock:2},
+{name:"USB 64GB",price:0,stock:2},
+{name:"Memory Card 2GB",price:0,stock:24},
+{name:"Memory Card 2GB (2)",price:0,stock:2},
+{name:"Memory Card 4GB",price:0,stock:2},
+{name:"Memory Card 8GB",price:0,stock:6},
+{name:"Memory Card 16GB",price:0,stock:10},
+{name:"Memory Card 32GB",price:0,stock:3},
+{name:"Memory Card 64GB",price:0,stock:1},
+{name:"Total Radio",price:0,stock:18},
+{name:"Aerials",price:0,stock:5},
+{name:"Batteries Cheap",price:0,stock:23},
+{name:"Batteries Expensive",price:0,stock:11},
+{name:"Knife",price:0,stock:13},
+{name:"Guards",price:0,stock:1},
+{name:"Key Holder",price:0,stock:11},
+{name:"Nail Cutter",price:0,stock:12},
+{name:"Car Charger",price:0,stock:7},
+{name:"Powerbank",price:0,stock:1},
+{name:"Bluetooth",price:0,stock:6},
+{name:"Majani",price:0,stock:16},
+{name:"Majani 240g",price:0,stock:8},
+{name:"Majani 500g",price:0,stock:1},
+{name:"Majani 100g",price:0,stock:7},
+{name:"Majani 50g",price:0,stock:0},
+{name:"Header",price:0,stock:0},
+{name:"Testa",price:0,stock:9},
+{name:"Earpods",price:0,stock:5},
+{name:"Mpesa Kit",price:0,stock:0},
+{name:"Excellent Charger",price:0,stock:0},
+{name:"Decorative Lights",price:0,stock:6},
+{name:"DP Light",price:0,stock:1},
+{name:"Universal Charger",price:0,stock:6},
+{name:"Heater",price:0,stock:2}
 ];
 let cart={};
 function renderProducts(){
-document.getElementById('products').innerHTML=products.map((p,i)=>`
-<div class="card"><h3>${p.name}</h3><p>KSh ${p.price}</p><button class="add" onclick="addToCart(${i})">Add to Cart</button></div>`).join('');
+let q=(document.getElementById('search').value||'').toLowerCase();
+document.getElementById('products').innerHTML=products.map((p,i)=>{
+if(q && !p.name.toLowerCase().includes(q)) return '';
+let out=p.stock<=0;
+return `<div class="card"><h3>${p.name}</h3><p>KSh ${p.price}</p><div class="stock ${out?'out':''}">${out?'OUT OF STOCK':'Stock: '+p.stock}</div><button class="add" ${out?'disabled':''} onclick="addToCart(${i})">Add to Cart</button></div>`;
+}).join('');
 }
-function addToCart(i){cart[i]=(cart[i]||0)+1;renderCart();}
+function addToCart(i){
+let inCart=cart[i]||0;
+if(inCart>=products[i].stock){alert('No more stock for '+products[i].name);return;}
+cart[i]=inCart+1;renderCart();
+}
 function renderCart(){
 let html='',total=0;
 for(let i in cart){
-let p=products[i],q=cart[i],sub=p.price*q;total+=sub;
-html+=`<div class="item"><span>${p.name} x ${q}</span><span><span class="qty"><button onclick="changeQty(${i},-1)">-</button><button onclick="changeQty(${i},1)">+</button></span> KSh ${sub}</span></div>`;
+let p=products[i],qq=cart[i],sub=p.price*qq;total+=sub;
+html+=`<div class="item"><span>${p.name} x ${qq}</span><span><span class="qty"><button onclick="changeQty(${i},-1)">-</button><button onclick="changeQty(${i},1)">+</button></span> KSh ${sub}</span></div>`;
 }
 document.getElementById('cartItems').innerHTML=html||'<p style="color:#888">Cart is empty</p>';
 document.getElementById('total').textContent='KSh '+total;
@@ -71,19 +131,19 @@ let paid=Number(document.getElementById('paid').value||0);
 document.getElementById('change').textContent='KSh '+(paid-total>0?paid-total:0);
 window._total=total;
 }
-function changeQty(i,d){cart[i]+=d;if(cart[i]<=0)delete cart[i];renderCart();}
+function changeQty(i,d){
+cart[i]+=d;
+if(cart[i]<=0) delete cart[i];
+else if(cart[i]>products[i].stock){cart[i]=products[i].stock;alert('Stock limit reached');}
+renderCart();
+}
 function clearCart(){cart={};document.getElementById('paid').value='';renderCart();document.getElementById('success').style.display='none';}
 function checkout(){
-if(!window._total){alert('Cart is empty!');return;}
-let paid=Number(document.getElementById('paid').value||0);
-if(paid<window._total){alert('Amount paid is less than total!');return;}
+if(!window._total && Object.keys(cart).length==0){alert('Cart is empty!');return;}
+for(let i in cart){products[i].stock-=cart[i];}
 document.getElementById('success').style.display='block';
+renderProducts();
 setTimeout(()=>{clearCart();},1500);
-}
-function addProduct(){
-let n=document.getElementById('newName').value.trim(),pr=Number(document.getElementById('newPrice').value);
-if(!n||!pr){alert('Enter name and price');return;}
-products.push({name:n,price:pr});document.getElementById('newName').value='';document.getElementById('newPrice').value='';renderProducts();
 }
 document.getElementById('paid').addEventListener('input',renderCart);
 renderProducts();renderCart();
